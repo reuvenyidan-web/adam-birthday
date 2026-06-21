@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adam's 1st Birthday & Puppy Adoption</title>
+  
+  <!-- Inter & Montserrat Fonts for English, Assistant & Rubik for Hebrew -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Cinzel:wght@400;600;700&family=Montserrat:wght@200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome for elegant Scandinavian-style icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- PapaParse for parsing the Google Sheets CSV seamlessly -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            scandi: {
+              cream: '#FAF6F0',
+              sand: '#F3EDE2',
+              charcoal: '#2C2A29',
+              clay: '#6E5A4E',
+              gold: '#D4AF37',
+              goldDark: '#AA820A',
+              goldLight: '#F3E5AB',
+              white: '#FFFFFF',
+            }
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'Assistant', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            display: ['Cinzel', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Premium Gold Foil Text Gradient */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #B38728 0%, #FBF5B7 25%, #DAA520 50%, #FBF5B7 75%, #AA771C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Premium Gold Button Shimmer */
+    .gold-shimmer-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #AA771C 0%, #D4AF37 50%, #AA771C 100%);
+      transition: all 0.3s ease;
+    }
+    .gold-shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 30%;
+      height: 200%;
+      background: rgba(255, 255, 255, 0.25);
+      transform: rotate(30deg);
+      transition: none;
+    }
+    .gold-shimmer-btn:hover::after {
+      left: 120%;
+      transition: all 0.8s ease-in-out;
+    }
+
+    /* Elegant Soft Card Shadow */
+    .scandi-shadow {
+      box-shadow: 0 10px 30px -15px rgba(110, 90, 78, 0.12);
+    }
+    .scandi-shadow-hover:hover {
+      box-shadow: 0 20px 40px -20px rgba(110, 90, 78, 0.2);
+    }
+
+    /* Custom Arched Frame for Baby Pictures */
+    .arched-frame {
+      border-radius: 120px 120px 16px 16px;
+      border: 3px solid #FAF6F0;
+      outline: 1px solid #D4AF37;
+    }
+
+    /* Smooth LTR/RTL transition support */
+    body {
+      color: #2C2A29;
+      background-color: #FAF6F0;
+      transition: direction 0.3s ease, font-family 0.3s ease;
+    }
+
+    /* Custom micro animations */
+    @keyframes pulse-gold {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.5); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); }
+    }
+    .pulse-gold-ring {
+      animation: pulse-gold 3s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased font-sans">
+
+  <!-- ================= STICKY TOP PROGRESS TRACKER ================= -->
+  <div id="sticky-header" class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-scandi-sand/80 py-2.5 px-4 transition-all duration-300">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+      <!-- Info Left -->
+      <div class="flex items-center gap-2.5 text-xs md:text-sm font-medium tracking-wide">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-scandi-gold animate-ping"></span>
+        <span data-i18n="adoption_status_text" class="text-scandi-clay">Adopt-a-Puppy Goal:</span>
+        <span class="font-bold text-scandi-charcoal" id="tracker-raised-text">$0</span>
+        <span class="text-scandi-gold">/</span>
+        <span class="text-scandi-clay" id="tracker-goal-text">$777</span>
+      </div>
+
+      <!-- Live Slider/Tracker Line -->
+      <div class="relative w-full md:w-2/3 h-5 bg-scandi-sand rounded-full overflow-visible px-2 flex items-center">
+        <!-- Gold progress indicator bar filling the track -->
+        <div id="tracker-gold-line" class="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-scandi-goldLight via-scandi-gold to-scandi-goldDark rounded-full" style="width: 0%"></div>
+        
+        <!-- Left Side: Baby Adam face -->
+        <div class="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white p-0.5 rounded-full border border-scandi-gold shadow-sm flex items-center justify-center">
+          <img src="PHOTO-2026-06-02-09-54-23.jpg" class="w-6 h-6 rounded-full object-cover" alt="Adam">
+        </div>
+
+        <!-- Sliding Right Side: Running Puppy closer to Adam -->
+        <!-- Formula: position tracks % of adoption goal -->
+        <div id="tracker-puppy-runner" class="absolute top-1/2 -translate-y-1/2 z-10 transition-all duration-700 ease-out cursor-pointer" style="left: calc(100% - 32px)">
+          <div class="bg-white p-1 rounded-full border border-scandi-gold shadow-md flex items-center justify-center transform hover:scale-110 transition-transform">
+            <span class="text-xs">🐶</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Space filler for sticky top bar -->
+  <div class="h-16"></div>
+
+  <!-- ================= HEADER / NAVIGATION ================= -->
+  <header class="py-6 px-6 max-w-7xl mx-auto flex justify-between items-center border-b border-scandi-sand/40">
+    <!-- Brand / Elegant Logo -->
+    <a href="#" class="flex items-center gap-2">
+      <span class="font-display tracking-[0.2em] text-lg font-bold text-scandi-charcoal">ADAM</span>
+      <span class="w-1.5 h-1.5 rounded-full bg-scandi-gold"></span>
+      <span class="font-sans tracking-widest text-xs uppercase text-scandi-clay" data-i18n="nav_title">1st Birthday</span>
+    </a>
+
+    <!-- Navigation / Toggles -->
+    <div class="flex items-center gap-4">
+      <!-- Database Status Dot (Visual cue for Google sheet status) -->
+      <button onclick="toggleAdminPanel()" title="Database Connection Control" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-scandi-sand text-xs text-scandi-clay hover:text-scandi-gold transition-all duration-200">
+        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-green-500"></span>
+        <span data-i18n="db_live">Live Sheet</span>
+      </button>
+
+      <!-- Language Switcher EN | עב -->
+      <button onclick="toggleLanguage()" class="relative overflow-hidden px-4 py-1.5 rounded-full bg-white border border-scandi-sand text-xs font-semibold uppercase tracking-wider text-scandi-charcoal hover:border-scandi-gold transition-colors duration-200">
+        <span id="lang-switch-text">עברית</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION ================= -->
+  <section class="max-w-7xl mx-auto px-6 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <!-- Hero Text (Span 7) -->
+    <div class="lg:col-span-7 space-y-6" id="hero-text-container">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-white border border-scandi-sand/75 rounded-full text-xs tracking-widest uppercase text-scandi-clay">
+        ✨ <span data-i18n="hero_eyebrow">A Magical Milestone</span> ✨
+      </div>
+      
+      <h1 class="font-serif text-5xl md:text-7xl leading-tight text-scandi-charcoal">
+        <span data-i18n="hero_title_1">Adam is Turning</span> <br>
+        <span class="gold-gradient-text font-display font-bold" data-i18n="hero_title_2">ONE YEAR OLD</span>
+      </h1>
+      
+      <p class="text-base md:text-lg text-scandi-clay max-w-xl leading-relaxed font-light" data-i18n="hero_desc">
+        Welcome to Adam’s whimsical first milestone page. We're celebrating our beautiful boy's first year of smiles, learning, and love. Join us in making a difference with our Puppy Adoption mission or pick out a meaningful gift!
+      </p>
+
+      <!-- Elegant Action Buttons -->
+      <div class="flex flex-wrap gap-4 pt-4">
+        <button onclick="openAdoptionModal()" class="gold-shimmer-btn text-white px-8 py-4 rounded-full font-medium tracking-wide text-sm shadow-md flex items-center gap-2">
+          <i class="fa-solid fa-heart-circle-check"></i>
+          <span data-i18n="hero_cta_adopt">Puppy Adoption Mission</span>
+        </button>
+        <a href="#wishlist-section" class="bg-white border border-scandi-sand text-scandi-charcoal hover:border-scandi-gold hover:text-scandi-gold px-8 py-4 rounded-full font-medium tracking-wide text-sm transition-all duration-200 flex items-center gap-2">
+          <i class="fa-solid fa-gift"></i>
+          <span data-i18n="hero_cta_gifts">Browse Montessori Wishlist</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero Image Area with Frame (Span 5) -->
+    <div class="lg:col-span-5 flex justify-center">
+      <div class="relative w-full max-w-[360px]">
+        <!-- Luxury Arched Outline Frame wrapper -->
+        <div class="absolute -inset-4 rounded-[124px] border border-scandi-gold/30 pointer-events-none transform -rotate-3"></div>
+        
+        <!-- Main Portrait Image of Adam sitting on floor looking up and smiling -->
+        <div class="arched-frame overflow-hidden bg-scandi-sand aspect-[3/4] shadow-2xl relative">
+          <img src="PHOTO-2026-06-02-09-54-23.jpg" alt="Baby Adam Smiling on Floor" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-700">
+          
+          <!-- Cute subtle gold leaf overlay at bottom -->
+          <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent p-6 text-white text-center">
+            <p class="font-serif italic text-lg tracking-wider">Adam</p>
+            <p class="text-[10px] tracking-widest uppercase opacity-80" data-i18n="baby_birthday_date">June 2, 2026</p>
+          </div>
+        </div>
+
+        <!-- Cute Floating Sparkle Accent -->
+        <div class="absolute -top-6 -right-6 bg-white p-3.5 rounded-full shadow-lg border border-scandi-sand text-scandi-gold pulse-gold-ring text-lg">
+          👑
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADOPTION CORE HERO CARD ================= -->
+  <section class="bg-white py-16 px-6 border-y border-scandi-sand/60">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <!-- Left side story with bed picture (Span 5) -->
+      <div class="lg:col-span-5 relative">
+        <div class="relative max-w-[320px] mx-auto">
+          <!-- Frame decorations -->
+          <div class="absolute -inset-2 rounded-2xl border border-scandi-gold/20 pointer-events-none transform rotate-2"></div>
+          <div class="bg-scandi-cream p-3 rounded-2xl shadow-xl border border-scandi-sand">
+            <!-- Bed sunbeam picture of Adam -->
+            <img src="PHOTO-2026-06-02-09-53-38.jpg" alt="Adam holding mint pacifier" class="w-full h-auto rounded-xl object-cover">
+          </div>
+          <!-- Paw stamp icon overlay -->
+          <div class="absolute -bottom-5 -right-5 bg-scandi-charcoal text-white w-14 h-14 rounded-full flex items-center justify-center border-4 border-white shadow-lg rotate-12">
+            <i class="fa-solid fa-paw text-xl text-scandi-gold"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side story explaining mission (Span 7) -->
+      <div class="lg:col-span-7 space-y-6">
+        <span class="text-xs uppercase tracking-widest text-scandi-gold font-bold" data-i18n="adopt_title_mini">THE GOLDEN MISSION</span>
+        <h2 class="font-serif text-3xl md:text-4xl text-scandi-charcoal" data-i18n="adopt_main_title">
+          Adam's Puppy Adoption Journey
+        </h2>
+        <p class="text-scandi-clay font-light leading-relaxed text-sm md:text-base" data-i18n="adopt_main_p1">
+          To celebrate Adam's first year, we aren't just buying toys; we are setting out on a beautiful family mission to adopt Adam’s very first furry companion! We are looking to raise $777 to cover professional puppy adoption fees, complete health vaccinations, premium organic puppy food, cozy crate bedding, and initial medical checkups.
+        </p>
+        <p class="text-scandi-clay font-light leading-relaxed text-sm md:text-base" data-i18n="adopt_main_p2">
+          Growing up alongside a dog fosters empathy, patience, and absolute love in a child. Your contributions go directly towards preparing a safe, happy transition for Adam's future puppy.
+        </p>
+
+        <!-- Main Mini Tracker UI inside section -->
+        <div class="bg-scandi-cream p-6 rounded-2xl border border-scandi-sand/80 space-y-4">
+          <div class="flex justify-between items-center text-sm">
+            <span class="text-scandi-clay font-medium"><span data-i18n="raised">Raised</span>: <strong class="text-scandi-charcoal" id="adopt-sec-raised">$0</strong></span>
+            <span class="text-scandi-clay font-medium"><span data-i18n="goal">Goal</span>: <strong class="text-scandi-charcoal" id="adopt-sec-goal">$777</strong></span>
+          </div>
+          
+          <!-- Large Progress Bar -->
+          <div class="w-full bg-scandi-sand h-3.5 rounded-full overflow-hidden">
+            <div id="adopt-sec-progress-bar" class="h-full bg-gradient-to-r from-scandi-gold via-scandi-goldDark to-scandi-gold rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+          </div>
+
+          <div class="flex justify-between items-center text-xs text-scandi-clay">
+            <span id="adopt-sec-percent">0% Funded</span>
+            <span data-i18n="adopt_sec_sub">Help us reach the goal to welcome the puppy!</span>
+          </div>
+
+          <!-- Donate CTA Link -->
+          <div class="pt-2">
+            <a id="adopt-sec-stripe-link" href="#" target="_blank" class="w-full inline-flex items-center justify-center gap-2 bg-scandi-charcoal text-white text-xs md:text-sm tracking-wider uppercase font-semibold py-3 px-6 rounded-xl hover:bg-scandi-clay transition-all duration-300">
+              <i class="fa-solid fa-circle-dollar-to-slot text-scandi-gold"></i>
+              <span data-i18n="adopt_btn_cta">Support the Puppy Adoption Fund</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE GIFT GRID / WISHLIST ================= -->
+  <section id="wishlist-section" class="max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center max-w-2xl mx-auto mb-12 space-y-4">
+      <span class="text-xs uppercase tracking-widest text-scandi-gold font-bold" data-i18n="gifts_section_eyebrow">CURATED WOODEN WISHLIST</span>
+      <h2 class="font-serif text-3xl md:text-5xl text-scandi-charcoal" data-i18n="gifts_section_title">Developmental Montessori Gifts</h2>
+      <p class="text-scandi-clay font-light text-sm md:text-base leading-relaxed" data-i18n="gifts_section_desc">
+        If you would prefer to gift a physical item, we have handpicked beautiful wooden and sensory toys that align with Adam's Montessori learning style. You can claim available gifts below.
+      </p>
+    </div>
+
+    <!-- Minimal Gold Filter Tag Buttons -->
+    <div class="flex flex-wrap justify-center gap-3 mb-12">
+      <button onclick="filterGifts('all')" id="filter-all" class="px-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase border border-scandi-gold bg-scandi-gold text-white transition-all duration-300" data-i18n="filter_all">All</button>
+      <button onclick="filterGifts('under50')" id="filter-under50" class="px-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase border border-scandi-sand bg-white text-scandi-clay hover:border-scandi-gold transition-all duration-300" data-i18n="filter_under50">Under $50</button>
+      <button onclick="filterGifts('50to100')" id="filter-50to100" class="px-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase border border-scandi-sand bg-white text-scandi-clay hover:border-scandi-gold transition-all duration-300" data-i18n="filter_50to100">$50 - $100</button>
+      <button onclick="filterGifts('above100')" id="filter-above100" class="px-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase border border-scandi-sand bg-white text-scandi-clay hover:border-scandi-gold transition-all duration-300" data-i18n="filter_above100">$100+</button>
+    </div>
+
+    <!-- Active Gifts Count Banner -->
+    <div class="text-center text-xs tracking-wider text-scandi-clay mb-6">
+      <span data-i18n="showing_gifts_count">Showing</span> <span id="gifts-visible-count" class="font-bold text-scandi-charcoal">0</span> / <span id="gifts-total-count" class="font-bold text-scandi-charcoal">0</span> <span data-i18n="gifts_suffix">Montessori gifts</span>
+    </div>
+
+    <!-- Gift Grid Container -->
+    <div id="gift-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Gift Card Dynamic Injection -->
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-scandi-charcoal text-white/90 py-16 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col items-center justify-between gap-8 md:flex-row border-b border-white/10 pb-12">
+      <!-- Left Info -->
+      <div class="text-center md:text-left space-y-2">
+        <p class="font-display tracking-widest text-lg font-bold text-white">ADAM'S 1ST BIRTHDAY</p>
+        <p class="text-xs text-white/50 tracking-wider" data-i18n="footer_subtitle">Crafting a life of love, play, and adventure.</p>
+      </div>
+
+      <!-- Center Logo/Icons -->
+      <div class="flex gap-4 text-xl text-scandi-gold">
+        <span class="hover:text-white transition-colors"><i class="fa-solid fa-cake-candles"></i></span>
+        <span class="hover:text-white transition-colors"><i class="fa-solid fa-paw"></i></span>
+        <span class="hover:text-white transition-colors"><i class="fa-solid fa-baby-carriage"></i></span>
+        <span class="hover:text-white transition-colors"><i class="fa-solid fa-star"></i></span>
+      </div>
+
+      <!-- Right Contact -->
+      <div class="text-center md:text-right text-xs space-y-1 text-white/70">
+        <p data-i18n="footer_contact">Questions or well-wishes?</p>
+        <p class="font-medium text-scandi-gold">hello@babyadam.com</p>
+      </div>
+    </div>
+
+    <!-- Legal / Credits -->
+    <div class="max-w-7xl mx-auto pt-8 flex flex-col md:flex-row justify-between items-center text-[11px] text-white/40 gap-4">
+      <p>&copy; 2026 Adam's Family. All rights reserved.</p>
+      <div class="flex gap-4">
+        <button onclick="toggleAdminPanel()" class="hover:underline hover:text-white flex items-center gap-1">
+          <i class="fa-solid fa-database"></i> <span data-i18n="admin_panel">Sheet Settings</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= FLOATING ADOPTION ACTION WIDGET ================= -->
+  <button onclick="openAdoptionModal()" class="fixed bottom-6 right-6 z-40 bg-white border border-scandi-gold/60 text-scandi-charcoal hover:text-scandi-gold p-4 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 group pulse-gold-ring">
+    <div class="relative">
+      <i class="fa-solid fa-paw text-xl text-scandi-gold transform group-hover:rotate-12 transition-transform"></i>
+      <!-- Tiny Badge -->
+      <span class="absolute -top-3 -right-3 bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold">HELP</span>
+    </div>
+  </button>
+
+  <!-- ================= PORTAL MODALS ================= -->
+
+  <!-- 1. PUPPY ADOPTION DETAILED MODAL -->
+  <div id="adoption-modal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+    <!-- Backdrop Blur overlay -->
+    <div class="fixed inset-0 bg-scandi-charcoal/40 backdrop-blur-md transition-opacity" onclick="closeAdoptionModal()"></div>
+    
+    <!-- Modal Content Box -->
+    <div class="flex min-h-full items-center justify-center p-4 text-center">
+      <div class="relative transform overflow-hidden rounded-3xl bg-scandi-cream border border-scandi-gold text-left shadow-2xl transition-all w-full max-w-2xl p-6 md:p-8">
+        
+        <!-- Close Button -->
+        <button onclick="closeAdoptionModal()" class="absolute top-5 right-5 text-scandi-clay hover:text-scandi-charcoal text-lg p-2 rounded-full hover:bg-scandi-sand transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- Inner Layout -->
+        <div class="space-y-6">
+          <!-- Heading -->
+          <div class="flex items-center gap-3">
+            <div class="p-3 bg-white rounded-2xl border border-scandi-sand shadow-sm">
+              <span class="text-2xl">🐶</span>
+            </div>
+            <div>
+              <span class="text-[10px] tracking-widest uppercase font-bold text-scandi-gold" data-i18n="modal_adoption_eyebrow">HELP ADOPT BABY ADAM'S NEW BEST FRIEND</span>
+              <h3 class="font-serif text-2xl md:text-3xl text-scandi-charcoal" data-i18n="modal_adoption_title">Support The Adoption Mission</h3>
+            </div>
+          </div>
+
+          <!-- Sweet Bedtime photo in Modal layout -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-white p-4 rounded-2xl border border-scandi-sand/60">
+            <div class="md:col-span-5">
+              <img src="PHOTO-2026-06-02-09-53-38.jpg" alt="Baby Adam holding pacifier in bed" class="w-full h-auto rounded-xl object-cover shadow-sm">
+            </div>
+            <div class="md:col-span-7 text-xs text-scandi-clay space-y-2 leading-relaxed">
+              <p class="font-semibold text-scandi-charcoal text-sm" data-i18n="modal_story_head">Why adoption is meaningful:</p>
+              <p data-i18n="modal_story_body">
+                We believe in providing a shelter dog with a warm, caring forever-home. Your contribution doesn't just buy supplies; it sponsors vaccination files, gentle training lessons, premium nutrition formulation, and initial veterinary check-ups for a rescue puppy we're welcoming this month!
+              </p>
+            </div>
+          </div>
+
+          <!-- Progress Statistics -->
+          <div class="space-y-2 bg-scandi-sand/50 p-4 rounded-xl">
+            <div class="flex justify-between text-xs md:text-sm font-semibold">
+              <span class="text-scandi-clay"><span data-i18n="raised">Raised</span>: <span id="modal-raised-text" class="text-scandi-charcoal">$0</span></span>
+              <span class="text-scandi-clay"><span data-i18n="goal">Goal</span>: <span id="modal-goal-text" class="text-scandi-charcoal">$777</span></span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-scandi-sand h-3 rounded-full overflow-hidden">
+              <div id="modal-progress-bar" class="h-full bg-gradient-to-r from-scandi-gold via-scandi-goldDark to-scandi-gold rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+            </div>
+            <div class="text-center text-xs text-scandi-goldDark font-semibold" id="modal-progress-percent">
+              0% Funded
+            </div>
+          </div>
+
+          <!-- Stripe Action Box -->
+          <div class="space-y-4">
+            <p class="text-xs text-center text-scandi-clay" data-i18n="modal_secure_payment">Secure transactions processed using Stripe Checkout.</p>
+            <a id="modal-stripe-link" href="#" target="_blank" class="w-full inline-flex items-center justify-center gap-2 gold-shimmer-btn text-white text-sm tracking-wider uppercase font-semibold py-4 px-6 rounded-xl shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0">
+              <i class="fa-solid fa-heart text-white mr-1"></i>
+              <span data-i18n="modal_cta_btn">Partner in Adam's Puppy Adoption</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 2. SYSTEM INSTRUCTIONS / GOOGLE SHEET DATABASE SETTINGS DRAWER -->
+  <div id="admin-panel" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-scandi-sand transform translate-x-full transition-transform duration-300 overflow-y-auto">
+    <div class="p-6 space-y-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-scandi-sand pb-4">
+        <h3 class="font-display font-bold text-scandi-charcoal text-base">Google Sheet Database Settings</h3>
+        <button onclick="toggleAdminPanel()" class="text-scandi-clay hover:text-scandi-charcoal p-2 rounded-full hover:bg-scandi-sand transition-colors">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Quick Instructions -->
+      <div class="bg-scandi-cream p-4 rounded-xl text-xs text-scandi-clay space-y-3 leading-relaxed border border-scandi-sand/70">
+        <p class="font-bold text-scandi-charcoal"><i class="fa-solid fa-circle-info text-scandi-gold mr-1"></i> Quick Connect Guide:</p>
+        <p>Your website gets dynamic gifts and fundraising adoption goals straight from your Google Sheets.</p>
+        <ol class="list-decimal pl-4 space-y-2">
+          <li>Create a Google Sheet. Ensure your columns match exactly!</li>
+          <li><strong>Settings Tab</strong> needs keys: <code>Total_Raised_USD</code>, <code>Goal_Amount_USD</code>, <code>Stripe_Payment_URL</code>.</li>
+          <li><strong>Gifts Tab</strong> columns: <code>ID</code>, <code>Title_EN</code>, <code>Title_HE</code>, <code>Category_EN</code>, <code>Category_HE</code>, <code>Price_USD</code>, <code>Amazon_Wishlist_URL</code>, <code>Image_URL</code>, <code>Status</code>.</li>
+          <li>Go to <strong>File &rarr; Share &rarr; Publish to Web</strong>.</li>
+          <li>Publish <strong>Settings</strong> tab as <strong>CSV</strong>, and copy link.</li>
+          <li>Publish <strong>Gifts</strong> tab as <strong>CSV</strong>, and copy link.</li>
+        </ol>
+      </div>
+
+      <!-- Config Form Inputs -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-scandi-charcoal mb-2">Settings Tab CSV URL</label>
+          <input type="text" id="input-settings-csv" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv&gid=0" class="w-full p-3 text-xs border border-scandi-sand rounded-xl bg-scandi-cream focus:outline-none focus:border-scandi-gold">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-scandi-charcoal mb-2">Gifts Tab CSV URL</label>
+          <input type="text" id="input-gifts-csv" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv&gid=123" class="w-full p-3 text-xs border border-scandi-sand rounded-xl bg-scandi-cream focus:outline-none focus:border-scandi-gold">
+        </div>
+
+        <div class="pt-2 flex gap-3">
+          <button onclick="saveAndReload()" class="flex-1 bg-scandi-charcoal text-white text-xs font-bold uppercase tracking-widest py-3 rounded-xl hover:bg-scandi-clay transition-all duration-200">
+            Apply & Save
+          </button>
+          <button onclick="resetToMock()" class="px-4 border border-red-200 text-red-500 text-xs font-medium rounded-xl hover:bg-red-50 transition-all duration-200" title="Reset to Mock Local Demo Data">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Diagnostic log -->
+      <div class="bg-gray-50 border border-gray-100 rounded-xl p-4 space-y-2">
+        <h4 class="text-xs font-bold text-gray-500">Diagnostic Monitor</h4>
+        <div id="diagnostic-log" class="text-[10px] font-mono text-gray-600 max-h-36 overflow-y-auto">
+          [System Idle] Ready to fetch.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-APP TOAST CONTAINER FOR NOTIFICATIONS (No native alerts) -->
+  <div id="toast" class="fixed bottom-6 left-6 z-50 bg-scandi-charcoal text-white text-xs py-3.5 px-6 rounded-2xl shadow-2xl border border-scandi-gold/30 flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm pointer-events-none">
+    <span id="toast-icon">✨</span>
+    <span id="toast-message">Ready</span>
+  </div>
+
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // ================= STATE CONFIGURATION =================
+    let currentLang = 'en';
+    let currentFilter = 'all';
+
+    // Application ID (defaults to 'adam-1st-birthday')
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'adam-1st-birthday';
+
+    // Default configuration variables
+    let raisedUSD = 340; 
+    let goalUSD = 777;
+    let stripePaymentURL = 'https://stripe.com'; // Fallback link
+    
+    // Fallback Mock Montessori Gifts Data if Google Sheets connection is missing/inactive
+    let giftsData = [
+      {
+        ID: 1,
+        Title_EN: 'Montessori Wooden Climbing Pikler Triangle',
+        Title_HE: 'משולש פיקלר טיפוס מעץ מונטסורי',
+        Category_EN: 'Active Play',
+        Category_HE: 'משחק פעיל',
+        Price_USD: 129,
+        Amazon_Wishlist_URL: 'https://amazon.com',
+        Image_URL: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&q=80&w=600',
+        Status: 'Bought'
+      },
+      {
+        ID: 2,
+        Title_EN: 'Eco-Friendly Birchwood Learning Tower',
+        Title_HE: 'מגדל למידה מעץ ליבנה איכותי',
+        Category_EN: 'Kitchen helper',
+        Category_HE: 'עזרה במטבח',
+        Price_USD: 89,
+        Amazon_Wishlist_URL: 'https://amazon.com',
+        Image_URL: 'https://images.unsplash.com/photo-1515488042361-404e9250afef?auto=format&fit=crop&q=80&w=600',
+        Status: 'Available'
+      },
+      {
+        ID: 3,
+        Title_EN: 'Montessori Curved Wooden Balance Board',
+        Title_HE: 'לוח שיווי משקל מעץ מונטסורי',
+        Category_EN: 'Balance & Motor skills',
+        Category_HE: 'שיווי משקל ומוטוריקה',
+        Price_USD: 59,
+        Amazon_Wishlist_URL: 'https://amazon.com',
+        Image_URL: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&q=80&w=600',
+        Status: 'Available'
+      },
+      {
+        ID: 4,
+        Title_EN: 'Natural Wooden Sensory Block Set',
+        Title_HE: 'סט קוביות תחושה מעץ טבעי',
+        Category_EN: 'Sensory blocks',
+        Category_HE: 'בלוקים תחושתיים',
+        Price_USD: 39,
+        Amazon_Wishlist_URL: 'https://amazon.com',
+        Image_URL: 'https://images.unsplash.com/photo-1537655780520-1e392edd816a?auto=format&fit=crop&q=80&w=600',
+        Status: 'Bought'
+      },
+      {
+        ID: 5,
+        Title_EN: 'Developmental Wooden Geometric Shape Sorter',
+        Title_HE: 'ממיין צורות גיאומטריות מעץ לפיתוח מוטורי',
+        Category_EN: 'Cognitive play',
+        Category_HE: 'משחק קוגניטיבי',
+        Price_USD: 24,
+        Amazon_Wishlist_URL: 'https://amazon.com',
+        Image_URL: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80&w=600',
+        Status: 'Available'
+      },
+      {
+        ID: 6,
+        Title_EN: 'Premium Wooden Toddler Rhythm Instrument Set',
+        Title_HE: 'סט כלי הקשה וקצב פרימיום מעץ לפעוטות',
+        Category_EN: 'Music & Sound',
+        Category_HE: 'מוזיקה וצליל',
+        Price_USD: 45,
+        Amazon_Wishlist_URL: 'https://amazon.com',
+        Image_URL: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=600',
+        Status: 'Available'
+      }
+    ];
+
+    // ================= BILINGUAL DICTIONARY =================
+    const dictionary = {
+      en: {
+        nav_title: "1st Birthday",
+        db_live: "Connected",
+        db_error: "Mock Offline",
+        hero_eyebrow: "A Magical Milestone",
+        hero_title_1: "Adam is Turning",
+        hero_title_2: "ONE YEAR OLD",
+        hero_desc: "Welcome to Adam’s whimsical first milestone page. We're celebrating our beautiful boy's first year of smiles, learning, and love. Join us in making a difference with our Puppy Adoption mission or pick out a meaningful gift!",
+        hero_cta_adopt: "Puppy Adoption Mission",
+        hero_cta_gifts: "Browse Montessori Wishlist",
+        baby_birthday_date: "June 2, 2026",
+        adopt_title_mini: "THE GOLDEN MISSION",
+        adopt_main_title: "Adam's Puppy Adoption Journey",
+        adopt_main_p1: "To celebrate Adam's first year, we aren't just buying toys; we are setting out on a beautiful family mission to adopt Adam’s very first furry companion! We are looking to raise $777 to cover professional puppy adoption fees, complete health vaccinations, premium organic puppy food, cozy crate bedding, and initial medical checkups.",
+        adopt_main_p2: "Growing up alongside a dog fosters empathy, patience, and absolute love in a child. Your contributions go directly towards preparing a safe, happy transition for Adam's future puppy.",
+        raised: "Raised",
+        goal: "Goal",
+        funded_percent: "Funded",
+        adopt_sec_sub: "Help us reach the goal to welcome the puppy!",
+        adopt_btn_cta: "Support the Puppy Adoption Fund",
+        gifts_section_eyebrow: "CURATED WOODEN WISHLIST",
+        gifts_section_title: "Developmental Montessori Gifts",
+        gifts_section_desc: "If you would prefer to gift a physical item, we have handpicked beautiful wooden and sensory toys that align with Adam's Montessori learning style. You can claim available gifts below.",
+        filter_all: "All",
+        filter_under50: "Under $50",
+        filter_50to100: "$50 - $100",
+        filter_above100: "$100+",
+        showing_gifts_count: "Showing",
+        gifts_suffix: "Montessori gifts",
+        footer_subtitle: "Crafting a life of love, play, and adventure.",
+        footer_contact: "Questions or well-wishes?",
+        admin_panel: "Sheet Settings",
+        modal_adoption_eyebrow: "HELP ADOPT BABY ADAM'S NEW BEST FRIEND",
+        modal_adoption_title: "Support The Adoption Mission",
+        modal_story_head: "Why adoption is meaningful:",
+        modal_story_body: "We believe in providing a shelter dog with a warm, caring forever-home. Your contribution doesn't just buy supplies; it sponsors vaccination files, gentle training lessons, premium nutrition formulation, and initial veterinary check-ups for a rescue puppy we're welcoming this month!",
+        modal_secure_payment: "Secure transactions processed using Stripe Checkout.",
+        modal_cta_btn: "Partner in Adam's Puppy Adoption",
+        adoption_status_text: "Adopt-a-Puppy Goal:",
+        available: "Claim Gift on Amazon",
+        purchased: "Purchased"
+      },
+      he: {
+        nav_title: "יום הולדת שנה",
+        db_live: "בסיס נתונים פעיל",
+        db_error: "מצב הדגמה מקומי",
+        hero_eyebrow: "ציון דרך קסום",
+        hero_title_1: "אדם חוגג",
+        hero_title_2: "שנה ראשונה",
+        hero_desc: "ברוכים הבאים לעמוד חגיגות יום ההולדת הראשון של אדם המתוק! אנחנו חוגגים שנה של חיוכים, צמיחה ואהבה מדהימה. נשמח שתיקחו חלק במשימת אימוץ גור הכלבים שלנו או שתבחרו מתנה מונטסורית לפיתוח סקרנותו.",
+        hero_cta_adopt: "משימת אימוץ גור",
+        hero_cta_gifts: "לרשימת המתנות המונטסוריות",
+        baby_birthday_date: "2 ביוני, 2026",
+        adopt_title_mini: "משימה מוזהבת מהלב",
+        adopt_main_title: "החבר הפרוותי החדש של אדם",
+        adopt_main_p1: "כדי לחגוג את השנה הראשונה של אדם, בחרנו לצאת למשימה משפחתית מדהימה ומלאת ערך: אימוץ גור כלבים קטן שיהיה חברו הטוב ביותר. אנו שואפים לגייס יעד של $777 שיכסה עלויות אימוץ מקצועיות, חיסונים בריאותיים מקיפים, מזון גורים איכותי, ציוד ראשוני ובדיקות וטרינריות ראשונות.",
+        adopt_main_p2: "גדילה לצד בעל חיים מעניקה לילד שיעור יקר ערך באמפתיה, דאגה לזולת ואחריות. תמיכתכם תסייע ישירות בהכנת מעבר בטוח ומאושר לגור הכלבים החדש לתוך ביתנו החם.",
+        raised: "גויס",
+        goal: "יעד",
+        funded_percent: "מומן",
+        adopt_sec_sub: "עזרו לנו להגיע ליעד לקראת הגעת הגור החדש!",
+        adopt_btn_cta: "תמיכה בקרן אימוץ גור הכלבים",
+        gifts_section_eyebrow: "רשימת מתנות מעץ מונטסורי",
+        gifts_section_title: "מתנות התפתחות מונטסוריות",
+        gifts_section_desc: "אם אתם מעדיפים להעניק מתנה פיזית, בחרנו בקפידה צעצועי עץ לפיתוח החושים והדמיון של אדם. ניתן לצפות במתנות פנויות ולבחור אותן דרך הקישור הישיר.",
+        filter_all: "הכל",
+        filter_under50: "מתחת ל-$50",
+        filter_50to100: "$50 - $100",
+        filter_above100: "$100 ויותר",
+        showing_gifts_count: "מציג",
+        gifts_suffix: "מתנות מונטסוריות",
+        footer_subtitle: "יצירת חיים מלאי משחק, אהבה והרפתקאות.",
+        footer_contact: "שאלות או ברכות חמות?",
+        admin_panel: "חיבור בסיס נתונים",
+        modal_adoption_eyebrow: "עזרו לאמץ את החבר הטוב החדש של אדם",
+        modal_adoption_title: "תמיכה בקרן האימוץ המשפחתית",
+        modal_story_head: "מדוע זה כל כך חשוב לנו?",
+        modal_story_body: "אנו מאמינים בהענקת בית חם ואוהב לכלב הזקוק לכך. התמיכה שלכם אינה סתם מתנה; היא מממנת שגרת חיסונים מצילת חיים, שיעורי אילוף ראשונים לגור החדש, מזון מזין וליווי רפואי מושלם לקראת בואו.",
+        modal_secure_payment: "עסקאות מאובטחות מבוצעות דרך Stripe Checkout.",
+        modal_cta_btn: "היו שותפים באימוץ הגור של אדם",
+        adoption_status_text: "יעד אימוץ גור:",
+        available: "בחירת מתנה באמזון",
+        purchased: "נרכש"
+      }
+    };
+
+    // ================= INITIALIZATION & STORAGE SETUP =================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 1. Load Google Sheets URLs from LocalStorage if they exist
+      const cachedSettingsUrl = localStorage.getItem(`${appId}_settings_csv`);
+      const cachedGiftsUrl = localStorage.getItem(`${appId}_gifts_csv`);
+
+      if (cachedSettingsUrl) {
+        document.getElementById('input-settings-csv').value = cachedSettingsUrl;
+      }
+      if (cachedGiftsUrl) {
+        document.getElementById('input-gifts-csv').value = cachedGiftsUrl;
+      }
+
+      // 2. Initial UI rendering with mock data first
+      updateAdoptionStatistics();
+      renderGiftGrid();
+
+      // 3. Perform Live Fetch
+      fetchLiveGoogleSheetsData();
+    });
+
+    // ================= DYNAMIC DATA FETCH (GOOGLE SHEETS) =================
+    async function fetchLiveGoogleSheetsData() {
+      const settingsCsvUrl = document.getElementById('input-settings-csv').value.trim();
+      const giftsCsvUrl = document.getElementById('input-gifts-csv').value.trim();
+      
+      const logElement = document.getElementById('diagnostic-log');
+      logElement.innerHTML = ''; // Reset log
+
+      if (!settingsCsvUrl && !giftsCsvUrl) {
+        logDiagnostic("No Google Sheets linked. Using rich local Scandinavian mock database.");
+        setDbStatusIndicator(false);
+        return;
+      }
+
+      setDbStatusIndicator(true, 'connecting');
+
+      // 1. Fetch settings tab (adoption raised, target, stripe checkout url)
+      if (settingsCsvUrl) {
+        try {
+          logDiagnostic("Fetching Settings Tab CSV...");
+          const response = await fetch(settingsCsvUrl);
+          if (!response.ok) throw new Error(`HTTP status ${response.status}`);
+          const csvText = await response.text();
+          
+          Papa.parse(csvText, {
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+              logDiagnostic(`Parsed ${results.data.length} settings records.`);
+              results.data.forEach(row => {
+                const key = row.Key || row.key || '';
+                const val = row.Value || row.value || '';
+                
+                if (key.trim() === 'Total_Raised_USD') {
+                  raisedUSD = parseFloat(val);
+                } else if (key.trim() === 'Goal_Amount_USD') {
+                  goalUSD = parseFloat(val);
+                } else if (key.trim() === 'Stripe_Payment_URL') {
+                  stripePaymentURL = val;
+                }
+              });
+              logDiagnostic(`Updated state: Raised=$${raisedUSD}, Goal=$${goalUSD}`);
+              updateAdoptionStatistics();
+              setDbStatusIndicator(true, 'connected');
+            },
+            error: function(err) {
+              logDiagnostic(`CSV parse error on settings: ${err.message}`);
+              showToast("❌ Parsing settings failed, using demo fallback.");
+            }
+          });
+        } catch (error) {
+          logDiagnostic(`Settings fetch failed: ${error.message}`);
+          showToast("❌ Connecting to Settings tab failed.");
+          setDbStatusIndicator(false);
+        }
+      }
+
+      // 2. Fetch Gifts List CSV
+      if (giftsCsvUrl) {
+        try {
+          logDiagnostic("Fetching Gifts Tab CSV...");
+          const response = await fetch(giftsCsvUrl);
+          if (!response.ok) throw new Error(`HTTP status ${response.status}`);
+          const csvText = await response.text();
+
+          Papa.parse(csvText, {
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+              if (results.data.length > 0) {
+                logDiagnostic(`Successfully parsed ${results.data.length} gifts from Google Sheet!`);
+                
+                // Map Google Sheet format safely
+                giftsData = results.data.map((item, index) => {
+                  return {
+                    ID: item.ID || item.id || (index + 1),
+                    Title_EN: item.Title_EN || item.title_en || "Montessori Gift",
+                    Title_HE: item.Title_HE || item.title_he || "מתנת מונטסורי",
+                    Category_EN: item.Category_EN || item.category_en || "Toy",
+                    Category_HE: item.Category_HE || item.category_he || "צעצוע",
+                    Price_USD: parseFloat(item.Price_USD || item.price_usd || 0),
+                    Amazon_Wishlist_URL: item.Amazon_Wishlist_URL || item.amazon_wishlist_url || "https://amazon.com",
+                    Image_URL: item.Image_URL || item.image_url || "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1",
+                    Status: (item.Status || item.status || "Available").trim()
+                  };
+                });
+                
+                renderGiftGrid();
+                showToast("✨ Beautifully synchronized with Google Sheets!");
+              } else {
+                logDiagnostic("Warning: Gifts CSV empty.");
+              }
+            },
+            error: function(err) {
+              logDiagnostic(`Gifts CSV parse error: ${err.message}`);
+            }
+          });
+        } catch (error) {
+          logDiagnostic(`Gifts fetch failed: ${error.message}`);
+          setDbStatusIndicator(false);
+        }
+      }
+    }
+
+    // ================= ADOPTION PROGRESS BAR DYNAMICS =================
+    function updateAdoptionStatistics() {
+      // Limit check to avoid division by zero
+      const safeGoal = goalUSD > 0 ? goalUSD : 777;
+      const percentFraction = Math.min(raisedUSD / safeGoal, 1);
+      const percentString = Math.round(percentFraction * 100);
+
+      // Render calculations dynamically on multiple elements
+      document.getElementById('tracker-raised-text').innerText = `$${raisedUSD}`;
+      document.getElementById('tracker-goal-text').innerText = `$${goalUSD}`;
+
+      // Set visually thin top golden line percentage
+      document.getElementById('tracker-gold-line').style.width = `${percentString}%`;
+
+      // Physically shift running puppy towards baby Adam
+      // In LTR, baby is at far left (0%), puppy runs from right (100% of container down to 0% distance)
+      // In RTL, we mirror the calculation to make it perfectly natural
+      const puppyRunner = document.getElementById('tracker-puppy-runner');
+      if (currentLang === 'en') {
+        // Puppy starts at 100% and moves closer to 0%
+        const leftPosition = 100 - (percentFraction * 100);
+        puppyRunner.style.left = `calc(${leftPosition}% - 14px)`;
+        puppyRunner.style.right = 'auto';
+      } else {
+        // In Hebrew, Adam is on the right side, so Puppy starts on the left and slides rightwards
+        const rightPosition = 100 - (percentFraction * 100);
+        puppyRunner.style.right = `calc(${rightPosition}% - 14px)`;
+        puppyRunner.style.left = 'auto';
+      }
+
+      // Middle Section Large progress bar updates
+      document.getElementById('adopt-sec-raised').innerText = `$${raisedUSD}`;
+      document.getElementById('adopt-sec-goal').innerText = `$${goalUSD}`;
+      document.getElementById('adopt-sec-progress-bar').style.width = `${percentString}%`;
+      document.getElementById('adopt-sec-percent').innerText = `${percentString}% ${dictionary[currentLang].funded_percent}`;
+
+      // Update actual stripe links dynamically
+      document.getElementById('adopt-sec-stripe-link').setAttribute('href', stripePaymentURL);
+      document.getElementById('modal-stripe-link').setAttribute('href', stripePaymentURL);
+
+      // Modal Tracker Updates
+      document.getElementById('modal-raised-text').innerText = `$${raisedUSD}`;
+      document.getElementById('modal-goal-text').innerText = `$${goalUSD}`;
+      document.getElementById('modal-progress-bar').style.width = `${percentString}%`;
+      document.getElementById('modal-progress-percent').innerText = `${percentString}% ${dictionary[currentLang].funded_percent}`;
+    }
+
+    // ================= GIFT LIST GENERATOR =================
+    function renderGiftGrid() {
+      const grid = document.getElementById('gift-grid');
+      grid.innerHTML = '';
+
+      // Apply price filter logic
+      const filtered = giftsData.filter(gift => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'under50') return gift.Price_USD < 50;
+        if (currentFilter === '50to100') return gift.Price_USD >= 50 && gift.Price_USD <= 100;
+        if (currentFilter === 'above100') return gift.Price_USD > 100;
+        return true;
+      });
+
+      // Update counter texts
+      document.getElementById('gifts-visible-count').innerText = filtered.length;
+      document.getElementById('gifts-total-count').innerText = giftsData.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center space-y-3">
+            <span class="text-3xl">🧸</span>
+            <p class="text-sm text-scandi-clay">No toys found matching this price range.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(gift => {
+        const isBought = gift.Status.toLowerCase() === 'bought';
+        const title = currentLang === 'en' ? gift.Title_EN : gift.Title_HE;
+        const category = currentLang === 'en' ? gift.Category_EN : gift.Category_HE;
+        
+        // Construct visual card HTML
+        const cardHTML = `
+          <div class="group relative bg-white rounded-3xl overflow-hidden border border-scandi-sand/80 scandi-shadow scandi-shadow-hover transition-all duration-300 flex flex-col h-full ${isBought ? 'opacity-70 grayscale-[30%]' : ''}">
+            
+            <!-- Category Tag -->
+            <span class="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur-md px-3 py-1 text-[10px] uppercase tracking-wider font-semibold rounded-full text-scandi-clay border border-scandi-sand/50">
+              ${category}
+            </span>
+
+            <!-- Gift Image Wrapper -->
+            <div class="relative aspect-square w-full bg-scandi-sand overflow-hidden">
+              <img src="${gift.Image_URL}" alt="${title}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+              
+              <!-- Elegant Bought Gold Overlay Stamp -->
+              ${isBought ? `
+                <div class="absolute inset-0 bg-scandi-charcoal/30 backdrop-blur-[2px] flex items-center justify-center">
+                  <div class="bg-white/95 border-2 border-scandi-gold px-6 py-2.5 rounded-xl shadow-lg transform -rotate-6">
+                    <span class="text-xs uppercase font-bold tracking-widest text-scandi-goldDark">
+                      <i class="fa-solid fa-gift mr-1"></i> ${dictionary[currentLang].purchased}
+                    </span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Card Info -->
+            <div class="p-6 flex flex-col flex-grow justify-between gap-4">
+              <div class="space-y-1">
+                <h4 class="font-serif text-lg leading-snug text-scandi-charcoal group-hover:text-scandi-gold transition-colors duration-200">
+                  ${title}
+                </h4>
+                <div class="text-scandi-goldDark font-bold text-base tracking-wide">
+                  $${gift.Price_USD}
+                </div>
+              </div>
+
+              <!-- Action Button Slot -->
+              <div>
+                ${isBought ? `
+                  <button disabled class="w-full bg-scandi-sand text-scandi-clay text-xs tracking-wider uppercase font-semibold py-3 px-4 rounded-xl cursor-not-allowed">
+                    ${dictionary[currentLang].purchased}
+                  </button>
+                ` : `
+                  <a href="${gift.Amazon_Wishlist_URL}" target="_blank" class="w-full text-center block bg-scandi-charcoal hover:bg-scandi-gold text-white text-xs tracking-wider uppercase font-semibold py-3 px-4 rounded-xl shadow-sm hover:shadow-md transition-all duration-300">
+                    <i class="fa-brands fa-amazon mr-1.5"></i> ${dictionary[currentLang].available}
+                  </a>
+                `}
+              </div>
+            </div>
+
+          </div>
+        `;
+        grid.insertAdjacentHTML('beforeend', cardHTML);
+      });
+    }
+
+    // Filter Trigger Mechanism
+    function filterGifts(priceRange) {
+      currentFilter = priceRange;
+      
+      // Update visual active classes
+      const tags = ['all', 'under50', '50to100', 'above100'];
+      tags.forEach(t => {
+        const btn = document.getElementById(`filter-${t}`);
+        if (t === priceRange) {
+          btn.className = "px-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase border border-scandi-gold bg-scandi-gold text-white transition-all duration-300";
+        } else {
+          btn.className = "px-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase border border-scandi-sand bg-white text-scandi-clay hover:border-scandi-gold transition-all duration-300";
+        }
+      });
+
+      renderGiftGrid();
+    }
+
+    // ================= BILINGUAL TRANSLATION HANDLERS =================
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'he' : 'en';
+      
+      // Toggle RTL/LTR body directions & switch button labels
+      if (currentLang === 'he') {
+        document.documentElement.setAttribute('dir', 'rtl');
+        document.getElementById('lang-switch-text').innerText = "English";
+        document.getElementById('hero-text-container').className = "lg:col-span-7 space-y-6 text-right";
+      } else {
+        document.documentElement.setAttribute('dir', 'ltr');
+        document.getElementById('lang-switch-text').innerText = "עברית";
+        document.getElementById('hero-text-container').className = "lg:col-span-7 space-y-6";
+      }
+
+      // Re-translate all components static items
+      const translationElements = document.querySelectorAll('[data-i18n]');
+      translationElements.forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dictionary[currentLang][key]) {
+          el.innerText = dictionary[currentLang][key];
+        }
+      });
+
+      // Recalculate and update the running puppy layout offsets
+      updateAdoptionStatistics();
+      renderGiftGrid();
+    }
+
+    // ================= MODAL DIALOG CONTROLLERS =================
+    function openAdoptionModal() {
+      const modal = document.getElementById('adoption-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // Stop background scrolls
+    }
+
+    function closeAdoptionModal() {
+      const modal = document.getElementById('adoption-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = ''; // Resume scrolls
+    }
+
+    // ================= DYNAMIC DATABASE CONSOLE HANDLERS =================
+    function toggleAdminPanel() {
+      const panel = document.getElementById('admin-panel');
+      if (panel.classList.contains('translate-x-full')) {
+        panel.classList.remove('translate-x-full');
+      } else {
+        panel.classList.add('translate-x-full');
+      }
+    }
+
+    function logDiagnostic(message) {
+      const log = document.getElementById('diagnostic-log');
+      const timeStamp = new Date().toLocaleTimeString();
+      log.innerHTML += `<div>[${timeStamp}] ${message}</div>`;
+      log.scrollTop = log.scrollHeight; // Autoscroll to latest logs
+    }
+
+    function setDbStatusIndicator(isActive, state = '') {
+      const dot = document.getElementById('db-status-dot');
+      
+      if (isActive && state === 'connected') {
+        dot.className = "w-2 h-2 rounded-full bg-green-500";
+        document.querySelector('[data-i18n="db_live"]').innerText = dictionary[currentLang].db_live;
+      } else if (isActive && state === 'connecting') {
+        dot.className = "w-2 h-2 rounded-full bg-yellow-500 animate-pulse";
+        document.querySelector('[data-i18n="db_live"]').innerText = "Connecting...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-400";
+        document.querySelector('[data-i18n="db_live"]').innerText = dictionary[currentLang].db_error;
+      }
+    }
+
+    function saveAndReload() {
+      const settingsCsvUrl = document.getElementById('input-settings-csv').value.trim();
+      const giftsCsvUrl = document.getElementById('input-gifts-csv').value.trim();
+
+      // Save configurations safely to localstorage
+      localStorage.setItem(`${appId}_settings_csv`, settingsCsvUrl);
+      localStorage.setItem(`${appId}_gifts_csv`, giftsCsvUrl);
+
+      showToast("🔐 Database endpoints updated. Re-fetching sync data...");
+      fetchLiveGoogleSheetsData();
+      toggleAdminPanel(); // Close settings drawer
+    }
+
+    function resetToMock() {
+      localStorage.removeItem(`${appId}_settings_csv`);
+      localStorage.removeItem(`${appId}_gifts_csv`);
+      document.getElementById('input-settings-csv').value = '';
+      document.getElementById('input-gifts-csv').value = '';
+
+      // Reset fallback settings variables
+      raisedUSD = 340;
+      goalUSD = 777;
+      stripePaymentURL = 'https://stripe.com';
+
+      // Reload Mock Array
+      giftsData = [
+        {
+          ID: 1,
+          Title_EN: 'Montessori Wooden Climbing Pikler Triangle',
+          Title_HE: 'משולש פיקלר טיפוס מעץ מונטסורי',
+          Category_EN: 'Active Play',
+          Category_HE: 'משחק פעיל',
+          Price_USD: 129,
+          Amazon_Wishlist_URL: 'https://amazon.com',
+          Image_URL: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&q=80&w=600',
+          Status: 'Bought'
+        },
+        {
+          ID: 2,
+          Title_EN: 'Eco-Friendly Birchwood Learning Tower',
+          Title_HE: 'מגדל למידה מעץ ליבנה איכותי',
+          Category_EN: 'Kitchen helper',
+          Category_HE: 'עזרה במטבח',
+          Price_USD: 89,
+          Amazon_Wishlist_URL: 'https://amazon.com',
+          Image_URL: 'https://images.unsplash.com/photo-1515488042361-404e9250afef?auto=format&fit=crop&q=80&w=600',
+          Status: 'Available'
+        },
+        {
+          ID: 3,
+          Title_EN: 'Montessori Curved Wooden Balance Board',
+          Title_HE: 'לוח שיווי משקל מעץ מונטסורי',
+          Category_EN: 'Balance & Motor skills',
+          Category_HE: 'שיווי משקל ומוטוריקה',
+          Price_USD: 59,
+          Amazon_Wishlist_URL: 'https://amazon.com',
+          Image_URL: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&q=80&w=600',
+          Status: 'Available'
+        },
+        {
+          ID: 4,
+          Title_EN: 'Natural Wooden Sensory Block Set',
+          Title_HE: 'סט קוביות תחושה מעץ טבעי',
+          Category_EN: 'Sensory blocks',
+          Category_HE: 'בלוקים תחושתיים',
+          Price_USD: 39,
+          Amazon_Wishlist_URL: 'https://amazon.com',
+          Image_URL: 'https://images.unsplash.com/photo-1537655780520-1e392edd816a?auto=format&fit=crop&q=80&w=600',
+          Status: 'Bought'
+        },
+        {
+          ID: 5,
+          Title_EN: 'Developmental Wooden Geometric Shape Sorter',
+          Title_HE: 'ממיין צורות גיאומטריות מעץ לפיתוח מוטורי',
+          Category_EN: 'Cognitive play',
+          Category_HE: 'משחק קוגניטיבי',
+          Price_USD: 24,
+          Amazon_Wishlist_URL: 'https://amazon.com',
+          Image_URL: 'https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&q=80&w=600',
+          Status: 'Available'
+        },
+        {
+          ID: 6,
+          Title_EN: 'Premium Wooden Toddler Rhythm Instrument Set',
+          Title_HE: 'סט כלי הקשה וקצב פרימיום מעץ לפעוטות',
+          Category_EN: 'Music & Sound',
+          Category_HE: 'מוזיקה וצליל',
+          Price_USD: 45,
+          Amazon_Wishlist_URL: 'https://amazon.com',
+          Image_URL: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&q=80&w=600',
+          Status: 'Available'
+        }
+      ];
+
+      updateAdoptionStatistics();
+      renderGiftGrid();
+      setDbStatusIndicator(false);
+      showToast("♻️ Reverted database back to mock local presentation state.");
+      toggleAdminPanel();
+    }
+
+    // ================= ELEGANT PREMIUM NOTIFICATION SYSTEM =================
+    function showToast(message, icon = "✨") {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').innerText = icon;
+      document.getElementById('toast-message').innerText = message;
+
+      // Bring Toast inside screen
+      toast.className = "fixed bottom-6 left-6 z-50 bg-scandi-charcoal text-white text-xs py-3.5 px-6 rounded-2xl shadow-2xl border border-scandi-gold/30 flex items-center gap-2 transform translate-y-0 opacity-100 transition-all duration-300 max-w-sm";
+      
+      setTimeout(() => {
+        // Exit animate Toast
+        toast.className = "fixed bottom-6 left-6 z-50 bg-scandi-charcoal text-white text-xs py-3.5 px-6 rounded-2xl shadow-2xl border border-scandi-gold/30 flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 max-w-sm pointer-events-none";
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
